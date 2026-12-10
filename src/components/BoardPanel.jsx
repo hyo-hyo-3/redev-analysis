@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { supabase } from '../supabaseClient.js';
+import PageHead from './PageHead.jsx';
 
 const PAGE_SIZE = 10;
 
@@ -119,33 +120,27 @@ export default function BoardPanel() {
 
   if (status === 'unconfigured') {
     return (
-      <section className="panel board">
-        <header className="scenario__head">
-          <h3>재개발 토론장</h3>
-        </header>
-        <p className="board__empty">아직 게시판 연결 설정(.env의 Supabase 주소·키)이 안 되어 있습니다.</p>
+      <section className="page board">
+        <PageHead title="재개발 토론장" />
+        <p className="board__empty card">아직 게시판 연결 설정(.env의 Supabase 주소·키)이 안 되어 있습니다.</p>
       </section>
     );
   }
 
   if (status === 'loading') {
     return (
-      <section className="panel board">
-        <header className="scenario__head">
-          <h3>재개발 토론장</h3>
-        </header>
-        <p className="board__empty">글을 불러오는 중입니다…</p>
+      <section className="page board">
+        <PageHead title="재개발 토론장" />
+        <p className="board__empty card">글을 불러오는 중입니다…</p>
       </section>
     );
   }
 
   if (status === 'error') {
     return (
-      <section className="panel board">
-        <header className="scenario__head">
-          <h3>재개발 토론장</h3>
-        </header>
-        <p className="board__empty">
+      <section className="page board">
+        <PageHead title="재개발 토론장" />
+        <p className="board__empty card">
           글을 불러오지 못했습니다. sql/board_schema.sql을 Supabase SQL Editor에서 먼저 실행했는지 확인해주세요.
         </p>
       </section>
@@ -154,11 +149,9 @@ export default function BoardPanel() {
 
   if (mode === 'write') {
     return (
-      <section className="panel board">
-        <header className="scenario__head">
-          <h3>새 글쓰기</h3>
-        </header>
-        <form className="board__form" onSubmit={submitPost}>
+      <section className="page board">
+        <PageHead eyebrow="재개발 토론장" title="새 글쓰기" />
+        <form className="board__form panel" onSubmit={submitPost}>
           <div className="field">
             <label htmlFor="b-title">제목</label>
             <div className="field__row">
@@ -199,7 +192,7 @@ export default function BoardPanel() {
               취소
             </button>
             <button type="submit" className="btn btn--sm">
-              등록
+              등록하기
             </button>
           </div>
         </form>
@@ -209,19 +202,20 @@ export default function BoardPanel() {
 
   if (mode === 'detail' && activePost) {
     return (
-      <section className="panel board">
-        <header className="scenario__head">
-          <h3>{activePost.title}</h3>
+      <section className="page board">
+        <div>
+          <button type="button" className="btn btn--quiet btn--sm board__back" onClick={() => setMode('list')}>
+            ← 목록으로
+          </button>
+        </div>
+        <article className="panel board__post">
+        <header className="board__postHead">
+          <h2 className="board__postTitle">{activePost.title}</h2>
           <p className="scenario__caption">
             {activePost.author} · {formatDate(activePost.created_at)}
           </p>
         </header>
         <p className="board__content">{activePost.content}</p>
-        <div className="board__actions">
-          <button type="button" className="btn btn--quiet btn--sm" onClick={() => setMode('list')}>
-            목록으로
-          </button>
-        </div>
 
         <div className="board__comments">
           <h4 className="board__commentsTitle">
@@ -266,27 +260,28 @@ export default function BoardPanel() {
             </div>
           </form>
         </div>
+        </article>
       </section>
     );
   }
 
   return (
-    <section className="panel board">
-      <header className="scenario__head">
-        <h3>재개발 토론장</h3>
-        <p className="scenario__caption">구역 정보나 사업성에 대한 생각을 나누는 곳입니다. 누구나 읽고 쓸 수 있습니다.</p>
-      </header>
-
-      <div className="board__toolbar">
-        <button type="button" className="btn btn--sm" onClick={startWrite}>
-          새 글쓰기
-        </button>
-      </div>
+    <section className="page board">
+      <PageHead
+        title="재개발 토론장"
+        actions={
+          <button type="button" className="btn" onClick={startWrite}>
+            새 글쓰기
+          </button>
+        }
+      >
+        <p>구역 정보나 사업성에 대한 생각을 나누는 곳입니다. 누구나 읽고 쓸 수 있습니다.</p>
+      </PageHead>
 
       {posts.length === 0 ? (
-        <p className="board__empty">아직 작성된 글이 없습니다. 첫 글을 남겨보세요.</p>
+        <p className="board__empty card">아직 작성된 글이 없습니다. 첫 글을 남겨보세요.</p>
       ) : (
-        <ul className="board__list">
+        <ul className="board__list card">
           {pageItems.map((p) => (
             <li key={p.id} className="board__item">
               <button type="button" className="board__itemButton" onClick={() => openPost(p.id)}>

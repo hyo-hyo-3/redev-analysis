@@ -1,11 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
 import { allZones } from '../referenceZones.js';
 import zoneCoords from '../data/zoneCoords.json';
+import PageHead from './PageHead.jsx';
 
 const mappable = allZones.filter((z) => zoneCoords[z.id]);
 
+// 지도 위 점 색: 공공재개발은 블루, 신통기획은 에메랄드. 흰 테두리로 지도 배경과 떼어 놓습니다.
 function gradeDotColor(group) {
-  return group === 'public' ? '#6f9bd1' : '#d98e2b';
+  return group === 'public' ? '#3B82F6' : '#00A86B';
 }
 
 export default function MapView() {
@@ -83,20 +85,23 @@ export default function MapView() {
   }
 
   return (
-    <section className="panel map-view">
-      <header className="scenario__head">
-        <h3>서울시 재개발 한눈에 보기</h3>
-        <p className="scenario__caption">
+    <section className="page map-view">
+      <PageHead eyebrow={`서울시 재개발 구역 ${mappable.length}곳`} title="서울시 재개발 한눈에 보기">
+        <p>
           좌표가 확인된 {mappable.length}곳만 표시됩니다({allZones.length - mappable.length}곳은 조합 번호뿐인
           이름이라 정확한 위치를 아직 못 찾았습니다). 체크를 해제하면 지도에서 바로 빠집니다.
         </p>
-      </header>
+      </PageHead>
 
       <div className="map-view__layout">
         <div className="map-view__canvas" ref={mapElRef}>
           {!sdkReady && <p className="map-view__loading">지도를 불러오는 중입니다…</p>}
         </div>
-        <div className="map-view__list">
+        <div className="map-view__list card">
+          <div className="map-view__legend" aria-label="점 색 안내">
+            <span><span className="map-dot" style={{ background: gradeDotColor('shintong') }} />신통기획</span>
+            <span><span className="map-dot" style={{ background: gradeDotColor('public') }} />공공재개발</span>
+          </div>
           <div className="map-view__bulk">
             <button type="button" className="btn btn--quiet btn--sm" onClick={() => setAll(true)}>
               전체 체크
