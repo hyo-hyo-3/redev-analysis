@@ -1,4 +1,5 @@
 import { computeResult, moneyKo, pct, gradeLabel, toNum } from '../calc.js';
+import PageHead from './PageHead.jsx';
 
 function hasEnoughInput(zone) {
   const hasAppraisal = toNum(zone.appraisal) > 0 || (toNum(zone.official) > 0 && toNum(zone.mult) > 0);
@@ -11,11 +12,11 @@ function gradeClass(g) {
 
 export default function ZoneOverview({ zones, onPick }) {
   return (
-    <section className="panel scenario overview">
-      <header className="scenario__head">
-        <h3>내 구역 비교</h3>
-        <p className="scenario__caption">내가 등록한 구역 {zones.length}곳을 한눈에 비교합니다. 행을 누르면 그 구역으로 이동합니다.</p>
-      </header>
+    <section className="page overview">
+      <PageHead eyebrow={`등록한 구역 ${zones.length}곳`} title="내 구역 비교">
+        <p>내가 등록한 구역을 한눈에 비교합니다. 행을 누르면 그 구역 계산기로 이동합니다.</p>
+      </PageHead>
+      <div className="panel scenario">
       <div className="scenario__scroll">
         <table>
           <thead>
@@ -76,6 +77,7 @@ export default function ZoneOverview({ zones, onPick }) {
             })}
           </tbody>
         </table>
+      </div>
       </div>
     </section>
   );

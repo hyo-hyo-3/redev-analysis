@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import news from '../data/news.json';
+import PageHead from './PageHead.jsx';
 
 const FILTERS = [
   ['all', '전체'],
@@ -34,13 +35,10 @@ export default function NewsPanel() {
   }
 
   return (
-    <section className="panel news">
-      <header className="scenario__head">
-        <h3>재개발 소식</h3>
-        <p className="scenario__caption">
-          신통기획·공공재개발 관련 정책, 후보지 선정, 사업 추진 소식을 모읍니다. 마지막 업데이트: {lastUpdated}.
-        </p>
-      </header>
+    <section className="page news">
+      <PageHead eyebrow={`마지막 업데이트 ${lastUpdated}`} title="재개발 소식">
+        <p>신통기획·공공재개발 관련 정책, 후보지 선정, 사업 추진 소식을 모읍니다.</p>
+      </PageHead>
 
       <div className="rail-filters" role="group" aria-label="소식 분류">
         {FILTERS.map(([key, label]) => {
@@ -59,7 +57,7 @@ export default function NewsPanel() {
         })}
       </div>
 
-      <ul className="news__list">
+      <ul className="news__list card">
         {items.map((n) => (
           <li key={n.id} className="news__item">
             <div className="news__meta">

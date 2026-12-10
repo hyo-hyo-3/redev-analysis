@@ -10,17 +10,19 @@ import ReferencePanel from './components/ReferencePanel.jsx';
 import MapView from './components/MapView.jsx';
 import NewsPanel from './components/NewsPanel.jsx';
 import BoardPanel from './components/BoardPanel.jsx';
+import PageHead from './components/PageHead.jsx';
 import { loadZones, saveZones, emptyZone, makeId } from './storage.js';
 import { computeResult, rateScenarios, multScenarios, toNum } from './calc.js';
 import { averageKnownRate } from './referenceZones.js';
 
-const THEME_KEY = 'redev-analysis:theme:v1';
+// v2: 토스풍 개편과 함께 밝은 화면이 기본이 됐습니다. 예전 v1 값은 읽지 않습니다.
+const THEME_KEY = 'redev-analysis:theme:v2';
 
 function loadTheme() {
   try {
-    return window.localStorage.getItem(THEME_KEY) === 'light' ? 'light' : 'dark';
+    return window.localStorage.getItem(THEME_KEY) === 'dark' ? 'dark' : 'light';
   } catch {
-    return 'dark';
+    return 'light';
   }
 }
 
@@ -122,36 +124,38 @@ export default function App() {
   return (
     <div className="shell">
       <header className="topbar">
-        <button type="button" className="topbar__brand" onClick={() => setView('map')} aria-label="지도(홈)로 이동">
-          <span className="wordmark">재개발 분석대장</span>
-          <span className="topbar__tag">사업성 · 분담금 계산</span>
-        </button>
-        <div className="topbar__actions">
-          <BackupControls zones={state.zones} onImportZones={importZones} />
-          <button
-            type="button"
-            className="btn btn--quiet btn--sm topbar__theme"
-            onClick={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
-            aria-pressed={theme === 'dark'}
-          >
-            {theme === 'dark' ? '밝은 화면으로' : '어두운 화면으로'}
+        <div className="topbar__inner">
+          <button type="button" className="topbar__brand" onClick={() => setView('map')} aria-label="재개발 분석대장, 지도(홈)로 이동">
+            <span className="topbar__logo" aria-hidden="true" />
+            <span className="wordmark">재개발 분석대장</span>
           </button>
+          <TopTabs view={view} onSetView={setView} />
+          <div className="topbar__actions">
+            <BackupControls zones={state.zones} onImportZones={importZones} />
+            <button
+              type="button"
+              className="btn btn--quiet btn--sm topbar__theme"
+              onClick={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
+              aria-pressed={theme === 'dark'}
+              aria-label={theme === 'dark' ? '밝은 화면으로 바꾸기' : '어두운 화면으로 바꾸기'}
+            >
+              <svg className="topbar__themeIcon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+                {theme === 'dark' ? (
+                  <g fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+                    <circle cx="12" cy="12" r="4.5" />
+                    <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4" />
+                  </g>
+                ) : (
+                  <path fill="currentColor" d="M20.5 14.6A8.5 8.5 0 0 1 9.4 3.5a8.5 8.5 0 1 0 11.1 11.1Z" />
+                )}
+              </svg>
+              <span className="topbar__themeLabel">{theme === 'dark' ? '밝은 화면' : '어두운 화면'}</span>
+            </button>
+          </div>
         </div>
       </header>
 
-      <TopTabs view={view} onSetView={setView} />
-
-      {view === 'detail' && (
-        <ZoneRail
-          zones={state.zones}
-          activeId={activeZone?.id}
-          onSelect={(id) => setViewAndSelect('detail', id)}
-          onAdd={addZone}
-          onRemove={removeZone}
-        />
-      )}
-
-      <main className="container main">
+      <main className="container main" key={view}>
         {view === 'map' ? (
           <MapView />
         ) : view === 'news' ? (
@@ -165,6 +169,16 @@ export default function App() {
         ) : (
           activeZone && (
             <>
+              <PageHead eyebrow="사업성 · 분담금 계산" title="내 구역, 얼마를 더 내야 할까요?">
+                <p>감정평가액과 비례율, 조합원 분양가를 넣으면 분담금과 예상차익을 바로 계산합니다.</p>
+              </PageHead>
+              <ZoneRail
+                zones={state.zones}
+                activeId={activeZone?.id}
+                onSelect={(id) => setViewAndSelect('detail', id)}
+                onAdd={addZone}
+                onRemove={removeZone}
+              />
               <div className="layout">
                 <InputPanel zone={activeZone} onChange={updateZone} />
                 <ResultPanel zone={activeZone} result={result} missing={missing} />

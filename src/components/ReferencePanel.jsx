@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { allZones } from '../referenceZones.js';
 import { moneyKo } from '../calc.js';
+import PageHead from './PageHead.jsx';
 
 const FILTERS = [
   ['all', '전체'],
@@ -30,18 +31,17 @@ export default function ReferencePanel({ onApply }) {
   }
 
   return (
-    <section className="panel reference">
-      <header className="scenario__head">
-        <h3>전체 구역</h3>
-        <p className="scenario__caption">
-          서울시 재개발 구역 소식을 모아 둡니다. 뉴스·고시문 등 공개 자료에서 뽑은 추정치이니, 확정 값은 각 구역의
-          관리처분계획(안)에서 나오는 값을 출처 링크로 직접 확인하세요.
+    <section className="page reference">
+      <PageHead eyebrow={`구역 ${allZones.length}곳`} title="서울시 재개발 전체 구역">
+        <p>
+          뉴스·고시문 등 공개 자료에서 뽑은 추정치입니다. 확정 값은 각 구역의 관리처분계획(안)에서 나오는 값을 출처
+          링크로 직접 확인하세요.
         </p>
         <p className="reference__glossary">
           <b>공공재개발</b> LH·SH가 시행에 참여합니다. <b>신통기획</b> 서울시가 정비계획 초기부터 가이드라인을 주는
           민간 재개발입니다.
         </p>
-      </header>
+      </PageHead>
 
       <div className="rail-filters" role="group" aria-label="구역 분류">
         {FILTERS.map(([key, label]) => {
@@ -62,7 +62,7 @@ export default function ReferencePanel({ onApply }) {
 
       <div className="reference__list">
         {zones.map((z) => (
-          <article key={z.id} className="ref-card">
+          <article key={z.id} className="ref-card card">
             <header className="ref-card__head">
               <div>
                 <h4>{z.name}</h4>
@@ -127,7 +127,7 @@ export default function ReferencePanel({ onApply }) {
               </p>
             </details>
 
-            <button type="button" className="btn btn--sm" onClick={() => onApply(z)}>
+            <button type="button" className="btn btn--soft ref-card__apply" onClick={() => onApply(z)}>
               {z.rate != null ? '이 비례율로 새 구역 만들기' : '평균 비례율로 새 구역 만들기'}
             </button>
           </article>
